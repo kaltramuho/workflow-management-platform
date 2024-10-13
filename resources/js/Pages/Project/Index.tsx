@@ -6,7 +6,6 @@ import { PROJECT_STATUS_CLASS_MAP, PROJECT_STATUS_TEXT_MAP } from "@/constants";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { Project } from "@/types";
 import { Head, Link, router } from "@inertiajs/react";
-import { ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/solid";
 
 type IndexProps = {
   projects: Project;
