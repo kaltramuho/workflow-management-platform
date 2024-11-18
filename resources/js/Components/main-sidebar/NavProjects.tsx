@@ -1,10 +1,5 @@
-import {
-  Folder,
-  Forward,
-  MoreHorizontal,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react";
+import { MoreHorizontal, Trash2 } from "lucide-react";
+import { router } from "@inertiajs/react";
 
 import {
   DropdownMenu,
@@ -29,20 +24,22 @@ export function NavProjects({
   projects: {
     name: string;
     url: string;
-    icon: LucideIcon;
   }[];
 }) {
   const { isMobile } = useSidebar();
 
+  if (projects.length === 0) {
+    return null;
+  }
+
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>Projects</SidebarGroupLabel>
+      <SidebarGroupLabel>Recent Projects</SidebarGroupLabel>
       <SidebarMenu>
-        {projects.map((item) => (
-          <SidebarMenuItem key={item.name}>
+        {projects.map((item, index) => (
+          <SidebarMenuItem key={`${item.name}-${index}`}>
             <SidebarMenuButton asChild>
               <a href={item.url}>
-                <item.icon />
                 <span>{item.name}</span>
               </a>
             </SidebarMenuButton>
@@ -58,16 +55,24 @@ export function NavProjects({
                 side={isMobile ? "bottom" : "right"}
                 align={isMobile ? "end" : "start"}
               >
-                <DropdownMenuItem>
-                  <Folder className="text-muted-foreground" />
+                <DropdownMenuItem onSelect={() => router.get(item.url)}>
                   <span>View Project</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Forward className="text-muted-foreground" />
-                  <span>Share Project</span>
+                <DropdownMenuItem
+                  onSelect={() =>
+                    router.get(route("project.edit", item.url.split("/").pop()))
+                  }
+                >
+                  <span>Edit Project</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() =>
+                    router.delete(
+                      route("project.destroy", item.url.split("/").pop()),
+                    )
+                  }
+                >
                   <Trash2 className="text-muted-foreground" />
                   <span>Delete Project</span>
                 </DropdownMenuItem>
@@ -76,9 +81,11 @@ export function NavProjects({
           </SidebarMenuItem>
         ))}
         <SidebarMenuItem>
-          <SidebarMenuButton className="text-sidebar-foreground/70">
-            <MoreHorizontal className="text-sidebar-foreground/70" />
-            <span>More</span>
+          <SidebarMenuButton asChild>
+            <a href={route("project.index")}>
+              <MoreHorizontal className="text-sidebar-foreground/70" />
+              <span>More</span>
+            </a>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
