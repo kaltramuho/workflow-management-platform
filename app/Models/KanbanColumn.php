@@ -12,7 +12,7 @@ class KanbanColumn extends Model {
     'order',
     'project_id',
     'is_default',
-    'maps_to_status',
+    'task_status_id',
     'color',
   ];
 
@@ -20,6 +20,11 @@ class KanbanColumn extends Model {
     'is_default' => 'boolean',
     'order' => 'integer',
   ];
+
+  // Add relationship to TaskStatus
+  public function taskStatus(): BelongsTo {
+    return $this->belongsTo(TaskStatus::class);
+  }
 
   public function project(): BelongsTo {
     return $this->belongsTo(Project::class);
