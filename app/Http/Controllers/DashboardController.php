@@ -21,9 +21,9 @@ class DashboardController extends Controller {
         $filters = request()->all();
 
         // Initialize task counts with status IDs instead of slugs
-        $pendingStatus = \App\Models\TaskStatus::where('slug', 'pending')->first();
-        $inProgressStatus = \App\Models\TaskStatus::where('slug', 'in_progress')->first();
-        $completedStatus = \App\Models\TaskStatus::where('slug', 'completed')->first();
+        $pendingStatus = TaskStatus::where('slug', 'pending')->first();
+        $inProgressStatus = TaskStatus::where('slug', 'in_progress')->first();
+        $completedStatus = TaskStatus::where('slug', 'completed')->first();
 
         $taskQuery = Task::whereHas('project', function ($query) use ($user) {
             $query->visibleToUser($user->id);

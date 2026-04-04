@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Task extends Model {
-    /** @use HasFactory<\Database\Factories\TaskFactory> */
+    /** @use HasFactory<TaskFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -35,7 +36,7 @@ class Task extends Model {
         'labels',
         'assignedUser',
         'project',
-        'status'  // Always eager load status
+        'status',  // Always eager load status
     ];
 
     protected static function boot() {
@@ -120,8 +121,8 @@ class Task extends Model {
     public function canBeAssignedBy(User $user): bool {
         return $this->assigned_user_id === null &&
             $this->project->acceptedUsers()
-            ->where('user_id', $user->id)
-            ->exists();
+                ->where('user_id', $user->id)
+                ->exists();
     }
 
     public function isAssignedTo(User $user): bool {

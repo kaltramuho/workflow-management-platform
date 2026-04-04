@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Inertia\Inertia;
-use App\Models\Project;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\User\StoreUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Resources\UserCrudResource;
+use App\Models\Project;
+use App\Models\User;
 use App\Services\UserService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class UserController extends Controller {
     protected $userService;
@@ -25,20 +25,20 @@ class UserController extends Controller {
     public function index() {
         $query = User::query();
 
-        $sortField = request("sort_field", "created_at");
-        $sortDirection = request("sort_direction", "desc");
+        $sortField = request('sort_field', 'created_at');
+        $sortDirection = request('sort_direction', 'desc');
 
         // Handle filters
-        if (request("name")) {
-            $query->where("name", "like", "%" . request("name") . "%");
+        if (request('name')) {
+            $query->where('name', 'like', '%' . request('name') . '%');
         }
 
-        if (request("email")) {
-            $query->where("email", "like", "%" . request("email") . "%");
+        if (request('email')) {
+            $query->where('email', 'like', '%' . request('email') . '%');
         }
 
-        if (request("created_at")) {
-            $query->whereDate("created_at", request("created_at"));
+        if (request('created_at')) {
+            $query->whereDate('created_at', request('created_at'));
         }
 
         $users = $query
@@ -52,6 +52,7 @@ class UserController extends Controller {
             'success' => session('success'),
         ]);
     }
+
     /**
      * Show the form for creating a new resource.
      */
@@ -137,14 +138,14 @@ class UserController extends Controller {
             // Check project membership first
             $isMember = $user->id == $project->created_by ||
                 $project->invitedUsers()
-                ->where('user_id', $user->id)
-                ->wherePivot('status', 'accepted')
-                ->exists();
+                    ->where('user_id', $user->id)
+                    ->wherePivot('status', 'accepted')
+                    ->exists();
 
             if ($isMember) {
                 return response()->json([
                     'error' => 'This user is already part of the project.',
-                    'users' => []
+                    'users' => [],
                 ], 409);
             }
 
@@ -157,7 +158,7 @@ class UserController extends Controller {
             if ($hasPendingInvite) {
                 return response()->json([
                     'error' => 'This user has already been invited and the invitation is pending.',
-                    'users' => []
+                    'users' => [],
                 ], 409);
             }
 
@@ -169,14 +170,14 @@ class UserController extends Controller {
         if (filter_var($query, FILTER_VALIDATE_EMAIL)) {
             return response()->json([
                 'error' => 'No users found with this email.',
-                'users' => []
+                'users' => [],
             ], 404);
         }
 
         // Invalid email format
         return response()->json([
             'error' => 'Please enter a valid email address.',
-            'users' => []
+            'users' => [],
         ], 422);
     }
 }

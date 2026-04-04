@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TaskLabel\StoreTaskLabelRequest;
+use App\Http\Requests\TaskLabel\UpdateTaskLabelRequest;
+use App\Http\Resources\TaskLabelResource;
 use App\Models\Project;
 use App\Models\TaskLabel;
 use App\Services\TaskLabelService;
-use App\Http\Resources\TaskLabelResource;
-use App\Http\Requests\TaskLabel\StoreTaskLabelRequest;
-use App\Http\Requests\TaskLabel\UpdateTaskLabelRequest;
 
 class TaskLabelController extends Controller {
     protected $taskLabelService;
@@ -61,6 +61,7 @@ class TaskLabelController extends Controller {
         }
 
         $label = $this->taskLabelService->updateLabel($label, $request->validated());
+
         return to_route('project.labels.index', $project)
             ->with('success', "Label '{$label->name}' updated successfully.");
     }
@@ -72,6 +73,7 @@ class TaskLabelController extends Controller {
 
         $name = $label->name;
         $this->taskLabelService->deleteLabel($label);
+
         return to_route('project.labels.index', $project)
             ->with('success', "Label '{$name}' deleted successfully.");
     }

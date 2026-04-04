@@ -9,9 +9,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Validation\Rules;
 
 class RegisteredUserController extends Controller {
     /**
@@ -24,7 +25,7 @@ class RegisteredUserController extends Controller {
     /**
      * Handle an incoming registration request.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse {
         $request->validate([
@@ -35,7 +36,7 @@ class RegisteredUserController extends Controller {
                 'lowercase',
                 'email:rfc,dns',
                 'max:255',
-                'unique:' . User::class
+                'unique:' . User::class,
             ],
             'password' => ['required', 'confirmed', Rules\Password::min(8)
                 ->letters()

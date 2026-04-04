@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class TaskLabel extends Model {
     use HasFactory;
@@ -14,9 +14,8 @@ class TaskLabel extends Model {
         'variant',
         'project_id',
         'created_by',
-        'updated_by'
+        'updated_by',
     ];
-
 
     public function tasks(): BelongsToMany {
         return $this->belongsToMany(Task::class, 'label_task', 'task_id', 'task_label_id');

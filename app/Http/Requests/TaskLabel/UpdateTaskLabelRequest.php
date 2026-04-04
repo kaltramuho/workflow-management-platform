@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\TaskLabel;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,7 @@ class UpdateTaskLabelRequest extends FormRequest {
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array {
         return [
@@ -26,7 +27,7 @@ class UpdateTaskLabelRequest extends FormRequest {
                 'max:255',
                 Rule::unique('task_labels')
                     ->where('project_id', $this->project->id)
-                    ->ignore($this->label->id)
+                    ->ignore($this->label->id),
             ],
             'variant' => ['required', 'string', 'in:red,green,blue,yellow,amber,indigo,purple,pink,teal,cyan,gray'],
             'project_id' => ['nullable', 'exists:projects,id'],

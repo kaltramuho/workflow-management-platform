@@ -7,7 +7,7 @@ declare global {
   interface Window {
     axios: AxiosInstance;
     Pusher: any;
-    Echo: any;
+    Echo: any | null;
   }
 
   /* eslint-disable no-var */

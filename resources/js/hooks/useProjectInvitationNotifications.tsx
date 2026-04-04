@@ -11,6 +11,10 @@ export function useProjectInvitationNotifications() {
   const { toast, dismiss } = useToast();
 
   useEffect(() => {
+    if (!window.Echo) {
+      return;
+    }
+
     const channel = window.Echo.private(`management.${user.id}`);
 
     channel.listen(
@@ -36,9 +40,7 @@ export function useProjectInvitationNotifications() {
                           variant: "success",
                           action: (
                             <ToastAction altText="View Project">
-                              <Link
-                                href={route("project.show", event.project.id)}
-                              >
+                              <Link href={route("project.show", event.project.id)}>
                                 View Project
                               </Link>
                             </ToastAction>

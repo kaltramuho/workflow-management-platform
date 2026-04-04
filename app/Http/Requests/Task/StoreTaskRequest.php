@@ -3,9 +3,10 @@
 namespace App\Http\Requests\Task;
 
 use App\Models\Project;
-use Illuminate\Validation\Rule;
-use Illuminate\Foundation\Http\FormRequest;
 use App\Rules\ValidTaskStatus;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTaskRequest extends FormRequest {
     /**
@@ -38,16 +39,16 @@ class StoreTaskRequest extends FormRequest {
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array {
         return [
             'name' => ['required', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
             'description' => ['nullable', 'string'],
-            "due_date" => ["nullable", "date"],
+            'due_date' => ['nullable', 'date'],
             'project_id' => ['required', 'exists:projects,id'],
-            "assigned_user_id" => ["nullable", "exists:users,id"],
+            'assigned_user_id' => ['nullable', 'exists:users,id'],
             'status_id' => [
                 'required',
                 'exists:task_statuses,id',

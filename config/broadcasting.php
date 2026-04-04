@@ -1,5 +1,11 @@
 <?php
 
+$broadcastConnection = env('BROADCAST_CONNECTION', 'null');
+$hasReverbConfiguration = filled(env('REVERB_APP_ID'))
+    && filled(env('REVERB_APP_KEY'))
+    && filled(env('REVERB_APP_SECRET'))
+    && filled(env('REVERB_HOST'));
+
 return [
 
     /*
@@ -15,7 +21,9 @@ return [
     |
     */
 
-    'default' => env('BROADCAST_CONNECTION', 'null'),
+    'default' => $broadcastConnection === 'reverb' && !$hasReverbConfiguration
+        ? 'null'
+        : $broadcastConnection,
 
     /*
     |--------------------------------------------------------------------------

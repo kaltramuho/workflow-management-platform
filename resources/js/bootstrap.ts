@@ -12,14 +12,29 @@ const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 // Set the default headers for Axios
 window.axios.defaults.headers.common["User-Timezone"] = timezone;
 
-window.Pusher = Pusher;
+const reverbAppKey = import.meta.env.VITE_REVERB_APP_KEY?.trim();
+const reverbHost = import.meta.env.VITE_REVERB_HOST?.trim();
+const reverbPort = import.meta.env.VITE_REVERB_PORT;
+const reverbScheme = import.meta.env.VITE_REVERB_SCHEME ?? "https";
 
-window.Echo = new Echo({
-  broadcaster: "reverb",
-  key: import.meta.env.VITE_REVERB_APP_KEY,
-  wsHost: import.meta.env.VITE_REVERB_HOST,
-  wsPort: import.meta.env.VITE_REVERB_PORT ?? 80,
-  wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
-  forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? "https") === "https",
-  enabledTransports: ["ws", "wss"],
-});
+if (reverbAppKey && reverbHost) {
+  window.Pusher = Pusher;
+
+  window.Echo = new Echo({
+    broadcaster: "reverb",
+    key: reverbAppKey,
+    wsHost: reverbHost,
+    wsPort: reverbPort ?? 80,
+    wssPort: reverbPort ?? 443,
+    forceTLS: reverbScheme === "https",
+    enabledTransports: ["ws", "wss"],
+  });
+} else {
+  window.Echo = null;
+
+  if (import.meta.env.DEV) {
+    console.warn(
+      "Reverb is not configured. Realtime features are disabled until VITE_REVERB_APP_KEY and VITE_REVERB_HOST are set.",
+    );
+  }
+}

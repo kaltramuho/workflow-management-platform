@@ -4,12 +4,12 @@ namespace Database\Seeders;
 
 use App\Enum\PermissionsEnum;
 use App\Enum\RolesEnum;
-use App\Models\User;
-use App\Models\Project;
-use App\Models\TaskLabel;
 use App\Models\KanbanColumn;
+use App\Models\Project;
 use App\Models\Task;
+use App\Models\TaskLabel;
 use App\Models\TaskStatus;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;

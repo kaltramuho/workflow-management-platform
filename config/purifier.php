@@ -18,35 +18,35 @@
  */
 
 return [
-    'encoding'           => 'UTF-8',
-    'finalize'           => true,
-    'ignoreNonStrings'   => false,
-    'cachePath'          => storage_path('app/purifier'),
-    'cacheFileMode'      => 0755,
-    'settings'      => [
+    'encoding' => 'UTF-8',
+    'finalize' => true,
+    'ignoreNonStrings' => false,
+    'cachePath' => storage_path('app/purifier'),
+    'cacheFileMode' => 0755,
+    'settings' => [
         'default' => [
-            'HTML.Allowed'             => 'p[class],ul[class],ol[class],li[class],strong,em,b,i,strike,br',
-            'Attr.AllowedClasses'      => [
+            'HTML.Allowed' => 'p[class],ul[class],ol[class],li[class],strong,em,b,i,strike,br',
+            'Attr.AllowedClasses' => [
                 'list-decimal',
                 'pl-4',
                 'space-y-1',
                 'list-disc',
-                'mb-1'
+                'mb-1',
             ],
-            'CSS.AllowTricky'          => true,
-            'HTML.SafeObject'          => true,
-            'HTML.SafeEmbed'           => true,
-            'AutoFormat.RemoveEmpty'   => true,
+            'CSS.AllowTricky' => true,
+            'HTML.SafeObject' => true,
+            'HTML.SafeEmbed' => true,
+            'AutoFormat.RemoveEmpty' => true,
         ],
-        'test'    => [
+        'test' => [
             'Attr.EnableID' => 'true',
         ],
-        "youtube" => [
-            "HTML.SafeIframe"      => 'true',
-            "URI.SafeIframeRegexp" => "%^(http://|https://|//)(www.youtube.com/embed/|player.vimeo.com/video/)%",
+        'youtube' => [
+            'HTML.SafeIframe' => 'true',
+            'URI.SafeIframeRegexp' => '%^(http://|https://|//)(www.youtube.com/embed/|player.vimeo.com/video/)%',
         ],
         'custom_definition' => [
-            'id'  => 'html5-definitions',
+            'id' => 'html5-definitions',
             'rev' => 1,
             'debug' => false,
             'elements' => [

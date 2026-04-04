@@ -3,8 +3,9 @@
 namespace App\Http\Requests\Task;
 
 use App\Rules\ValidTaskStatus;
-use Illuminate\Validation\Rule;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateTaskRequest extends FormRequest {
     /**
@@ -34,7 +35,7 @@ class UpdateTaskRequest extends FormRequest {
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array {
         return [
@@ -43,8 +44,8 @@ class UpdateTaskRequest extends FormRequest {
             'name' => ['required', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,svg', 'max:2048'],
             'description' => ['nullable', 'string'],
-            "due_date" => ["nullable", "date"],
-            "assigned_user_id" => ["nullable", "exists:users,id"],
+            'due_date' => ['nullable', 'date'],
+            'assigned_user_id' => ['nullable', 'exists:users,id'],
             'status_id' => [
                 'required',
                 'exists:task_statuses,id',

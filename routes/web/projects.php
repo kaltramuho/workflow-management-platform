@@ -18,10 +18,10 @@ Route::get('/projects/{project}/check-invitation', [ProjectController::class, 'c
 
 // Project management routes
 Route::middleware('permission:' . PermissionsEnum::ManageProjects->value)->group(function () {
-  Route::get('/project/{project}/edit', [ProjectController::class, 'edit'])->name('project.edit');
-  Route::put('/project/{project}', [ProjectController::class, 'update'])->name('project.update');
-  Route::delete('/project/{project}', [ProjectController::class, 'destroy'])->name('project.destroy');
-  Route::get('/project/{project}/search-users', [UserController::class, 'search'])->name('user.search');
-  Route::post('/project/{project}/invite', [ProjectController::class, 'inviteUser'])->name('project.invite');
-  Route::post('/project/{project}/kick-members', [ProjectController::class, 'kickMembers'])->name('project.kick-members');
+    Route::get('/project/{project}/edit', [ProjectController::class, 'edit'])->name('project.edit');
+    Route::put('/project/{project}', [ProjectController::class, 'update'])->name('project.update');
+    Route::delete('/project/{project}', [ProjectController::class, 'destroy'])->name('project.destroy');
+    Route::get('/project/{project}/search-users', [UserController::class, 'search'])->name('user.search');
+    Route::post('/project/{project}/invite', [ProjectController::class, 'inviteUser'])->name('project.invite');
+    Route::post('/project/{project}/kick-members', [ProjectController::class, 'kickMembers'])->name('project.kick-members');
 });

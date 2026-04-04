@@ -57,7 +57,7 @@ class HandleInertiaRequests extends Middleware {
         return [
             ...parent::share($request),
             'timezone' => $request->header('User-Timezone', 'UTC'),
-            'ziggy' => fn () => [
+            'ziggy' => fn() => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
