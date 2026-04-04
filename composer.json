@@ -8,27 +8,27 @@
   ],
   "license": "MIT",
   "require": {
-    "php": "^8.2",
-    "inertiajs/inertia-laravel": "2.x-dev",
-    "laravel/framework": "^11.9",
-    "laravel/reverb": "^1.0",
-    "laravel/sanctum": "^4.0",
-    "laravel/socialite": "^5.16",
-    "laravel/tinker": "^2.9",
+    "php": "^8.4",
+    "inertiajs/inertia-laravel": "^3.0",
+    "laravel/framework": "^13.0",
+    "laravel/reverb": "^1.10",
+    "laravel/sanctum": "^4.3",
+    "laravel/socialite": "^5.26",
+    "laravel/tinker": "^3.0",
     "league/flysystem-aws-s3-v3": "^3.32",
-    "mews/purifier": "^3.4",
-    "spatie/laravel-permission": "^6.10",
+    "spatie/laravel-permission": "^7.2",
     "tightenco/ziggy": "^2.0"
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",
-    "laravel/breeze": "^2.2",
-    "laravel/pint": "^1.13",
-    "laravel/sail": "^1.26",
+    "laravel/boost": "^2.4",
+    "laravel/breeze": "^2.4",
+    "laravel/pint": "^1.29",
+    "laravel/sail": "^1.56",
     "mockery/mockery": "^1.6",
-    "nunomaduro/collision": "^8.1",
-    "pestphp/pest": "^3.3",
-    "pestphp/pest-plugin-laravel": "^3.0"
+    "nunomaduro/collision": "^8.9",
+    "pestphp/pest": "^4.4",
+    "pestphp/pest-plugin-laravel": "^4.1"
   },
   "autoload": {
     "psr-4": {

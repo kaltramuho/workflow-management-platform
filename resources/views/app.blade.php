@@ -38,7 +38,7 @@
     <link rel="icon" href="/logo.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" sizes="180x180" href="/logo.svg">
 
-    <title inertia>{{ config('app.name', 'TeamSync') }}</title>
+    <title data-inertia>{{ config('app.name', 'TeamSync') }}</title>
 
     <!-- Application Color Theme -->
     <meta name="theme-color" content="#7c3aed">
