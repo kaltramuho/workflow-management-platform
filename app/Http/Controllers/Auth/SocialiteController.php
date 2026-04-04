@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Auth;
 
-use Exception;
-use App\Models\User;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use Exception;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class SocialiteController extends Controller {
@@ -30,15 +30,17 @@ class SocialiteController extends Controller {
             }
 
             $url = $driver->redirect()->getTargetUrl();
+
             return response()->json(['url' => $url]);
         } catch (Exception $e) {
             Log::error('Social login redirect error:', [
                 'provider' => $provider,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return response()->json([
-                'error' => 'Failed to initialize ' . $provider . ' login'
+                'error' => 'Failed to initialize ' . $provider . ' login',
             ], 500);
         }
     }
@@ -65,7 +67,7 @@ class SocialiteController extends Controller {
                 if ($imageContents) {
                     $path = 'profile_pictures/' . Str::random(10);
                     $filename = Str::random(10) . '.jpg';
-                    Storage::disk('public')->put($path . '/' . $filename, $imageContents);
+                    Storage::disk('r2')->put($path . '/' . $filename, $imageContents);
                     $profilePicture = $path . '/' . $filename;
                 }
             }
@@ -76,7 +78,7 @@ class SocialiteController extends Controller {
                     'name' => $name,
                     'email_verified_at' => now(),
                     'profile_picture' => $profilePicture ?? null,
-                    'password' => bcrypt(Str::random(16))
+                    'password' => bcrypt(Str::random(16)),
                 ]
             );
 
@@ -92,8 +94,8 @@ class SocialiteController extends Controller {
                     'method' => request()->method(),
                     'url' => request()->fullUrl(),
                     'query' => request()->query(),
-                    'body' => request()->all()
-                ]
+                    'body' => request()->all(),
+                ],
             ]);
 
             $errorMessage = 'Authentication failed. ';

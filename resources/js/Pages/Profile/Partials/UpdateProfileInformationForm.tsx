@@ -56,10 +56,7 @@ export default function UpdateProfileInformationForm({
           <Label htmlFor="profile_picture">Profile Picture</Label>
           <Avatar className="my-2 h-16 w-16">
             {user.profile_picture ? (
-              <AvatarImage
-                src={`/storage/${user.profile_picture}`}
-                alt={user.name}
-              />
+              <AvatarImage src={user.profile_picture} alt={user.name} />
             ) : (
               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
             )}

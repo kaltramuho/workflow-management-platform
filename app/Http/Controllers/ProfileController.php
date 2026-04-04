@@ -6,12 +6,16 @@ use App\Http\Requests\User\ProfileUpdateRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use RuntimeException;
+use Throwable;
 
 class ProfileController extends Controller {
     /**
@@ -31,14 +35,30 @@ class ProfileController extends Controller {
     public function update(ProfileUpdateRequest $request): RedirectResponse {
         $user = $request->user();
         $data = $request->validated();
-        /** @var $profilePicture \Illuminate\Http\UploadedFile */
         $profilePicture = $data['profile_picture'] ?? null;
 
-        if ($profilePicture) {
+        if ($profilePicture instanceof UploadedFile) {
             if ($user->profile_picture) {
-                Storage::disk('public')->deleteDirectory(dirname($user->profile_picture));
+                Storage::disk('r2')->deleteDirectory(dirname($user->profile_picture));
             }
-            $data['profile_picture'] = $profilePicture->store('profile_pictures/' . Str::random(10), 'public');
+
+            try {
+                $data['profile_picture'] = $profilePicture->store('profile_pictures/' . Str::random(10), 'r2');
+
+                if ($data['profile_picture'] === false) {
+                    throw new RuntimeException('Profile picture upload returned false.');
+                }
+            } catch (Throwable $exception) {
+                Log::error('Profile picture upload failed', [
+                    'disk' => 'r2',
+                    'user_id' => $user->id,
+                    'old_profile_picture' => $user->profile_picture,
+                    'original_name' => $profilePicture->getClientOriginalName(),
+                    'message' => $exception->getMessage(),
+                ]);
+
+                throw $exception;
+            }
         }
 
         $user->fill($data);
@@ -63,7 +83,7 @@ class ProfileController extends Controller {
         $user = $request->user();
 
         if ($user->profile_picture) {
-            Storage::disk('public')->deleteDirectory(dirname($user->profile_picture));
+            Storage::disk('r2')->deleteDirectory(dirname($user->profile_picture));
         }
 
         Auth::logout();

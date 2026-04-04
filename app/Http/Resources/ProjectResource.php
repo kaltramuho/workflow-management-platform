@@ -3,12 +3,14 @@
 namespace App\Http\Resources;
 
 use Carbon\Carbon;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
 class ProjectResource extends JsonResource {
     public static $wrap = null;
+
     /**
      * Transform the resource into an array.
      *
@@ -17,6 +19,8 @@ class ProjectResource extends JsonResource {
     public function toArray(Request $request): array {
         // Set a flag to indicate that tasks are being accessed within the project context
         $request->merge(['projectContext' => true]);
+        /** @var FilesystemAdapter $storage */
+        $storage = Storage::disk('r2');
 
         return [
             'id' => $this->id,
@@ -32,17 +36,17 @@ class ProjectResource extends JsonResource {
                 ->setTimezone($request->header('User-Timezone', 'UTC'))
                 ->toISOString(),
             'status' => $this->status,
-            'image_path' => $this->image_path ? Storage::url($this->image_path) : "",
+            'image_path' => $this->image_path ? $storage->url($this->image_path) : '',
             'createdBy' => new UserResource($this->createdBy),
             'updatedBy' => new UserResource($this->updatedBy),
             'invitedUsers' => UserResource::collection($this->invitedUsers),
             'acceptedUsers' => $this->whenLoaded('acceptedUsers', function () use ($request) {
                 return $this->acceptedUsers->map(function ($user) use ($request) {
-                    return array_merge($user->toArray($request), [
+                    return array_merge((new UserResource($user))->toArray($request), [
                         'pivot' => [
                             'role' => $user->pivot->role,
-                            'status' => $user->pivot->status
-                        ]
+                            'status' => $user->pivot->status,
+                        ],
                     ]);
                 });
             }),

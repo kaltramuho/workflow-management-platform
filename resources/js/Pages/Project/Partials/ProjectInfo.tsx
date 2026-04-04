@@ -280,10 +280,7 @@ export default function ProjectInfo({ project, onInviteClick, permissions }: Pro
               <div key={user.id} className="flex items-center space-x-2">
                 <Avatar>
                   {user.profile_picture ? (
-                    <AvatarImage
-                      src={`/storage/${user.profile_picture}`}
-                      alt={user.name}
-                    />
+                    <AvatarImage src={user.profile_picture} alt={user.name} />
                   ) : (
                     <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                   )}
@@ -421,7 +418,7 @@ export default function ProjectInfo({ project, onInviteClick, permissions }: Pro
                               <Avatar>
                                 {user.profile_picture ? (
                                   <AvatarImage
-                                    src={`/storage/${user.profile_picture}`}
+                                    src={user.profile_picture}
                                     alt={user.name}
                                   />
                                 ) : (

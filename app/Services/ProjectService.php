@@ -2,17 +2,20 @@
 
 namespace App\Services;
 
-use Carbon\Carbon;
-use App\Models\User;
 use App\Enum\RolesEnum;
+use App\Events\ProjectInvitationRequestReceived;
 use App\Models\Project;
-use Illuminate\Support\Str;
+use App\Models\User;
+use App\Notifications\ProjectInvitationNotification;
 use App\Traits\FilterableTrait;
 use App\Traits\SortableTrait;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use App\Events\ProjectInvitationRequestReceived;
-use App\Notifications\ProjectInvitationNotification;
+use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
 
 class ProjectService extends BaseService {
   use FilterableTrait, SortableTrait;
@@ -39,7 +42,7 @@ class ProjectService extends BaseService {
         'tasks as total_tasks',
         'tasks as completed_tasks' => function ($query) {
           $query->where('status', 'completed');
-        }
+        },
       ]);
 
     // Apply filters using trait methods
@@ -79,9 +82,26 @@ class ProjectService extends BaseService {
 
     if (isset($data['image'])) {
       if ($project->image_path) {
-        Storage::disk('public')->deleteDirectory(dirname($project->image_path));
+        Storage::disk('r2')->deleteDirectory(dirname($project->image_path));
       }
-      $data['image_path'] = $data['image']->store('project/' . Str::random(10), 'public');
+
+      try {
+        $data['image_path'] = $data['image']->store('project/' . Str::random(10), 'r2');
+
+        if ($data['image_path'] === false) {
+          throw new RuntimeException('Project image upload returned false.');
+        }
+      } catch (Throwable $exception) {
+        Log::error('Project image upload failed', [
+          'disk' => 'r2',
+          'project_id' => $project->id,
+          'old_image_path' => $project->image_path,
+          'original_name' => $data['image']->getClientOriginalName(),
+          'message' => $exception->getMessage(),
+        ]);
+
+        throw $exception;
+      }
     }
 
     $project->update($data);
@@ -91,7 +111,7 @@ class ProjectService extends BaseService {
 
   public function deleteProject($project) {
     if ($project->image_path) {
-      Storage::disk('public')->deleteDirectory(dirname($project->image_path));
+      Storage::disk('r2')->deleteDirectory(dirname($project->image_path));
     }
 
     $project->delete();
@@ -144,6 +164,7 @@ class ProjectService extends BaseService {
       $user->notify(new ProjectInvitationNotification($project));
 
       broadcast(new ProjectInvitationRequestReceived($project, $user));
+
       return ['success' => true, 'message' => 'User re-invited successfully.'];
     }
 
@@ -153,7 +174,7 @@ class ProjectService extends BaseService {
         'status' => 'pending',
         'role' => RolesEnum::ProjectMember->value,
         'created_at' => now(),
-        'updated_at' => now()
+        'updated_at' => now(),
       ]);
 
       // Send notification
@@ -188,6 +209,7 @@ class ProjectService extends BaseService {
 
   public function updateInvitationStatus(Project $project, User $user, string $status) {
     $project->invitedUsers()->updateExistingPivot($user->id, ['status' => $status]);
+
     return true;
   }
 
@@ -202,7 +224,7 @@ class ProjectService extends BaseService {
       ->update([
         'assigned_user_id' => null,
         'updated_by' => $user->id,
-        'updated_at' => now()
+        'updated_at' => now(),
       ]);
 
     // Remove user from project
@@ -218,12 +240,11 @@ class ProjectService extends BaseService {
       ->update([
         'assigned_user_id' => null,
         'updated_by' => Auth::id(),
-        'updated_at' => now()
+        'updated_at' => now(),
       ]);
 
     // Remove users from project
     $project->invitedUsers()->detach($userIds);
-
 
     return ['success' => true, 'message' => 'Selected members have been removed from the project.'];
   }
@@ -243,7 +264,7 @@ class ProjectService extends BaseService {
     if ($targetUser->id === $user->id) {
       return [
         'success' => false,
-        'message' => 'You cannot modify your own role.'
+        'message' => 'You cannot modify your own role.',
       ];
     }
 
@@ -251,7 +272,7 @@ class ProjectService extends BaseService {
     if ($targetUser->id === $project->created_by) {
       return [
         'success' => false,
-        'message' => 'Cannot change role of the project creator.'
+        'message' => 'Cannot change role of the project creator.',
       ];
     }
 
@@ -269,7 +290,7 @@ class ProjectService extends BaseService {
     if (!$isCreator && !$isProjectManager) {
       return [
         'success' => false,
-        'message' => 'You do not have permission to manage user roles.'
+        'message' => 'You do not have permission to manage user roles.',
       ];
     }
 
@@ -281,16 +302,15 @@ class ProjectService extends BaseService {
     ) {
       return [
         'success' => false,
-        'message' => 'Only the project creator can demote project managers.'
+        'message' => 'Only the project creator can demote project managers.',
       ];
     }
 
     // Update the role
     $project->invitedUsers()->updateExistingPivot($userId, [
       'role' => $role,
-      'updated_at' => now()
+      'updated_at' => now(),
     ]);
-
 
     // Generate appropriate success message
     $actionType = $role === RolesEnum::ProjectManager->value ? 'promoted to' : 'changed to';
@@ -298,7 +318,7 @@ class ProjectService extends BaseService {
 
     return [
       'success' => true,
-      'message' => "{$targetUser->name} has been {$actionType} {$roleName}."
+      'message' => "{$targetUser->name} has been {$actionType} {$roleName}.",
     ];
   }
 }

@@ -2,13 +2,15 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Http\Request;
-use Inertia\Middleware;
-use Tighten\Ziggy\Ziggy;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Middleware;
+use Tighten\Ziggy\Ziggy;
 
 class HandleInertiaRequests extends Middleware {
     protected $rootView = 'app';
@@ -18,7 +20,7 @@ class HandleInertiaRequests extends Middleware {
         'dashboard',
         'project.index',
         'task.index',
-        'task.myTasks'
+        'task.myTasks',
     ];
 
     // Add routes that need base data (recent items only)
@@ -55,7 +57,7 @@ class HandleInertiaRequests extends Middleware {
         return [
             ...parent::share($request),
             'timezone' => $request->header('User-Timezone', 'UTC'),
-            'ziggy' => fn() => [
+            'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
@@ -66,11 +68,15 @@ class HandleInertiaRequests extends Middleware {
         if (!$user) {
             return ['auth' => ['user' => null]];
         }
+        /** @var FilesystemAdapter $storage */
+        $storage = Storage::disk('r2');
 
         // Cache the user's avatar
         $avatarCacheKey = "user_{$user->id}_avatar";
-        $avatar = Cache::remember($avatarCacheKey, now()->addDay(), function () use ($user) {
-            return $user->profile_picture;
+        $avatar = Cache::remember($avatarCacheKey, now()->addDay(), function () use ($storage, $user) {
+            return $user->profile_picture
+                ? $storage->url($user->profile_picture)
+                : null;
         });
 
         return [
@@ -108,7 +114,7 @@ class HandleInertiaRequests extends Middleware {
                     'permissions' => [
                         'canEdit' => $project->canEditProject($user),
                         'isCreator' => $project->created_by === $user->id,
-                    ]
+                    ],
                 ];
             });
 
@@ -119,7 +125,7 @@ class HandleInertiaRequests extends Middleware {
             ->with([
                 'labels:id,name,variant',
                 'status:id,name,slug,color',
-                'project:id,name'
+                'project:id,name',
             ])
             ->orderBy('updated_at', 'desc')
             ->limit(3)
@@ -153,7 +159,7 @@ class HandleInertiaRequests extends Middleware {
     protected function shouldLoadAllProjects(): bool {
         return in_array(request()->route()?->getName(), [
             'dashboard',
-            'project.index'
+            'project.index',
         ]);
     }
 
@@ -161,7 +167,7 @@ class HandleInertiaRequests extends Middleware {
         return in_array(request()->route()?->getName(), [
             'dashboard',
             'task.index',
-            'task.myTasks'
+            'task.myTasks',
         ]);
     }
 
@@ -180,17 +186,17 @@ class HandleInertiaRequests extends Middleware {
                     $query->whereHas('status', function ($q) {
                         $q->where('slug', 'completed');
                     });
-                }
+                },
             ])
             ->with([
                 'tasks' => function ($query) {
                     $query->select('id', 'project_id', 'name', 'status_id', 'updated_at')
                         ->with([
                             'labels:id,name,variant',
-                            'status:id,name,slug,color'
+                            'status:id,name,slug,color',
                         ])
                         ->orderByDesc('updated_at');
-                }
+                },
             ])
             ->orderBy('updated_at', 'desc')
             ->get();

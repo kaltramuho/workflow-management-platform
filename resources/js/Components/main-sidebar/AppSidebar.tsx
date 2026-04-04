@@ -24,9 +24,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     user: {
       name: auth.user.name,
       email: auth.user.email,
-      avatar: auth.user.profile_picture
-        ? `/storage/${auth.user.profile_picture}`
-        : null,
+      avatar: auth.user.profile_picture || null,
     },
     navMain: [
       {

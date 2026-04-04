@@ -4,16 +4,19 @@ namespace App\Services;
 
 use App\Models\KanbanColumn;
 use App\Models\Project;
-use Carbon\Carbon;
 use App\Models\Task;
 use App\Models\TaskLabel;
 use App\Models\TaskStatus;
-use Illuminate\Support\Str;
 use App\Traits\FilterableTrait;
 use App\Traits\SortableTrait;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
 use HTMLPurifier;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
 
 class TaskService extends BaseService {
   use FilterableTrait, SortableTrait;
@@ -24,7 +27,7 @@ class TaskService extends BaseService {
         'labels',
         'status',
         'project',
-        'assignedUser'
+        'assignedUser',
       ]);
 
     // Apply filters
@@ -57,7 +60,7 @@ class TaskService extends BaseService {
 
     // Sanitize HTML content
     if (isset($data['description'])) {
-      $purifier = new HTMLPurifier();
+      $purifier = new HTMLPurifier;
       $data['description'] = $purifier->purify($data['description']);
     }
 
@@ -100,7 +103,7 @@ class TaskService extends BaseService {
 
     // Sanitize HTML content
     if (isset($data['description'])) {
-      $purifier = new HTMLPurifier();
+      $purifier = new HTMLPurifier;
       $data['description'] = $purifier->purify($data['description']);
     }
 
@@ -112,9 +115,26 @@ class TaskService extends BaseService {
 
     if (isset($data['image'])) {
       if ($task->image_path) {
-        Storage::disk('public')->deleteDirectory(dirname($task->image_path));
+        Storage::disk('r2')->deleteDirectory(dirname($task->image_path));
       }
-      $data['image_path'] = $data['image']->store('task/' . Str::random(10), 'public');
+
+      try {
+        $data['image_path'] = $data['image']->store('task/' . Str::random(10), 'r2');
+
+        if ($data['image_path'] === false) {
+          throw new RuntimeException('Task image upload returned false.');
+        }
+      } catch (Throwable $exception) {
+        Log::error('Task image upload failed', [
+          'disk' => 'r2',
+          'task_id' => $task->id,
+          'old_image_path' => $task->image_path,
+          'original_name' => $data['image']->getClientOriginalName(),
+          'message' => $exception->getMessage(),
+        ]);
+
+        throw $exception;
+      }
     }
 
     // Assign to appropriate kanban column based on status
@@ -153,7 +173,7 @@ class TaskService extends BaseService {
 
   public function deleteTask($task) {
     if ($task->image_path) {
-      Storage::disk('public')->deleteDirectory(dirname($task->image_path));
+      Storage::disk('r2')->deleteDirectory(dirname($task->image_path));
     }
 
     $task->labels()->detach();
@@ -166,7 +186,7 @@ class TaskService extends BaseService {
         'labels',
         'status',
         'project',
-        'assignedUser'
+        'assignedUser',
       ])
       ->whereHas('project', function ($query) use ($user) {
         $query->visibleToUser($user->id);
@@ -200,8 +220,8 @@ class TaskService extends BaseService {
       ->orderBy('name')
       ->get()
       ->map(fn($project) => [
-        'value' => (string)$project->id,
-        'label' => $project->name
+        'value' => (string) $project->id,
+        'label' => $project->name,
       ]);
   }
 
@@ -218,8 +238,8 @@ class TaskService extends BaseService {
     return $query->orderBy('name')
       ->get()
       ->map(fn($label) => [
-        'value' => (string)$label->id,
-        'label' => $label->name
+        'value' => (string) $label->id,
+        'label' => $label->name,
       ]);
   }
 
@@ -261,7 +281,7 @@ class TaskService extends BaseService {
         }
 
         return [
-          'value' => (string)$status->id,
+          'value' => (string) $status->id,
           'label' => $label,
         ];
       });

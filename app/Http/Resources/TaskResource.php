@@ -3,12 +3,14 @@
 namespace App\Http\Resources;
 
 use Carbon\Carbon;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class TaskResource extends JsonResource {
     public static $wrap = false;
+
     /**
      * Transform the resource into an array.
      *
@@ -17,6 +19,8 @@ class TaskResource extends JsonResource {
     public function toArray(Request $request): array {
         $user = $request->user();
         $project = $this->project;
+        /** @var FilesystemAdapter $storage */
+        $storage = Storage::disk('r2');
 
         return [
             'id' => $this->id,
@@ -45,7 +49,7 @@ class TaskResource extends JsonResource {
                 'color' => $this->kanbanColumn?->color,
             ],
             'priority' => $this->priority,
-            'image_path' => $this->image_path ? Storage::url($this->image_path) : "",
+            'image_path' => $this->image_path ? $storage->url($this->image_path) : '',
             // Conditionally load the project reference to avoid circular dependency
             'project' => $this->when(!isset($request->projectContext), function () {
                 return new ProjectResource($this->project);

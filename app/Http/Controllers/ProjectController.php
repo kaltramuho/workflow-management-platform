@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use Inertia\Inertia;
-use App\Models\Project;
-use App\Services\ProjectService;
-use Illuminate\Http\Request;
-use App\Http\Resources\TaskResource;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Resources\ProjectResource;
+use App\Enum\RolesEnum;
 use App\Http\Requests\Project\StoreProjectRequest;
 use App\Http\Requests\Project\UpdateProjectRequest;
 use App\Http\Resources\ProjectInvitationResource;
-use App\Enum\RolesEnum;
+use App\Http\Resources\ProjectResource;
+use App\Http\Resources\TaskResource;
+use App\Models\Project;
+use App\Services\ProjectService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class ProjectController extends Controller {
     protected $projectService;
@@ -72,7 +72,7 @@ class ProjectController extends Controller {
             'status' => 'accepted',
             'role' => RolesEnum::ProjectManager->value,
             'created_at' => now(),
-            'updated_at' => now()
+            'updated_at' => now(),
         ]);
 
         // Assign ProjectManager role to user if they don't have it
@@ -197,11 +197,13 @@ class ProjectController extends Controller {
 
     public function acceptInvitation(Project $project) {
         $this->projectService->updateInvitationStatus($project, Auth::user(), 'accepted');
+
         return redirect()->back()->with('success', 'Invitation accepted.');
     }
 
     public function rejectInvitation(Project $project) {
         $this->projectService->updateInvitationStatus($project, Auth::user(), 'rejected');
+
         return redirect()->back()->with('success', 'Invitation rejected.');
     }
 
@@ -217,6 +219,7 @@ class ProjectController extends Controller {
 
     public function checkRole(Project $project) {
         $user = Auth::user();
+
         return response()->json([
             'isProjectMember' => $project->isProjectMember($user),
         ]);
@@ -231,7 +234,7 @@ class ProjectController extends Controller {
 
         $request->validate([
             'user_ids' => 'required|array',
-            'user_ids.*' => 'exists:users,id'
+            'user_ids.*' => 'exists:users,id',
         ]);
 
         $userIds = $request->user_ids;
@@ -280,7 +283,7 @@ class ProjectController extends Controller {
 
         // Delete the image file
         if ($project->image_path) {
-            Storage::disk('public')->delete($project->image_path);
+            Storage::disk('r2')->delete($project->image_path);
         }
 
         // Update the project record
@@ -298,7 +301,7 @@ class ProjectController extends Controller {
             ->exists();
 
         return response()->json([
-            'hasPendingInvitation' => $hasPendingInvitation
+            'hasPendingInvitation' => $hasPendingInvitation,
         ]);
     }
 }

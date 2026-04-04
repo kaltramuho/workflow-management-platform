@@ -2,22 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Task;
-use Inertia\Inertia;
 use App\Enum\RolesEnum;
+use App\Http\Requests\Task\StoreTaskRequest;
+use App\Http\Requests\Task\UpdateTaskRequest;
+use App\Http\Resources\ProjectResource;
+use App\Http\Resources\TaskCommentResource;
+use App\Http\Resources\TaskLabelResource;
+use App\Http\Resources\TaskResource;
+use App\Http\Resources\UserResource;
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\TaskLabel;
 use App\Services\TaskService;
 use App\Traits\LoadsCommentsTrait;
-use App\Http\Resources\TaskResource;
-use App\Http\Resources\UserResource;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Resources\ProjectResource;
 use Illuminate\Support\Facades\Storage;
-use App\Http\Resources\TaskLabelResource;
-use App\Http\Resources\TaskCommentResource;
-use App\Http\Requests\Task\StoreTaskRequest;
-use App\Http\Requests\Task\UpdateTaskRequest;
+use Inertia\Inertia;
 
 class TaskController extends Controller {
     use LoadsCommentsTrait;
@@ -94,14 +95,14 @@ class TaskController extends Controller {
             'statusOptions' => $statuses,
             'selectedProjectId' => $selectedProject?->id,
             'selectedStatusId' => $statusId,
-            'fromProjectPage' => (bool)$projectId,
+            'fromProjectPage' => (bool) $projectId,
         ]);
     }
 
     /**
      * Get users that belong to a project
      */
-    private function getProjectUsers(?Project $project): \Illuminate\Support\Collection {
+    private function getProjectUsers(?Project $project): Collection {
         if (!$project) {
             return collect();
         }
@@ -130,10 +131,11 @@ class TaskController extends Controller {
         }
 
         $users = $this->getProjectUsers($project);
+
         return response()->json([
             'users' => [
-                'data' => UserResource::collection($users)
-            ]
+                'data' => UserResource::collection($users),
+            ],
         ]);
     }
 
@@ -162,6 +164,7 @@ class TaskController extends Controller {
         }
 
         $this->taskService->storeTask($data);
+
         return to_route('task.index')->with('success', 'Task created successfully.');
     }
 
@@ -171,7 +174,7 @@ class TaskController extends Controller {
     public function show(Task $task) {
         $task->load([
             'labels',
-            ...$this->getCommentsLoadingOptions()
+            ...$this->getCommentsLoadingOptions(),
         ]);
 
         return Inertia::render('Task/Show', [
@@ -286,7 +289,7 @@ class TaskController extends Controller {
 
         $task->update([
             'assigned_user_id' => $user->id,
-            'updated_by' => $user->id
+            'updated_by' => $user->id,
         ]);
 
         return back()->with('success', 'Task assigned successfully.');
@@ -301,7 +304,7 @@ class TaskController extends Controller {
 
         $task->update([
             'assigned_user_id' => null,
-            'updated_by' => $user->id
+            'updated_by' => $user->id,
         ]);
 
         return back()->with('success', 'Task unassigned successfully.');
@@ -316,7 +319,7 @@ class TaskController extends Controller {
 
         // Delete the image file
         if ($task->image_path) {
-            Storage::disk('public')->delete($task->image_path);
+            Storage::disk('r2')->delete($task->image_path);
         }
 
         // Update the task record
@@ -327,6 +330,7 @@ class TaskController extends Controller {
 
     public function getProjectStatuses(Project $project) {
         $statusOptions = $this->taskService->getStatusOptions($project);
+
         return response()->json(['statusOptions' => $statusOptions]);
     }
 

@@ -2,16 +2,40 @@
 
 namespace App\Services;
 
+use Carbon\Carbon;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Carbon\Carbon;
+use RuntimeException;
+use Throwable;
 
 abstract class BaseService {
   protected function handleImageUpload($image, string $folder, ?string $oldImagePath = null): string {
+    /** @var UploadedFile $image */
     if ($oldImagePath) {
-      Storage::disk('public')->deleteDirectory(dirname($oldImagePath));
+      Storage::disk('r2')->deleteDirectory(dirname($oldImagePath));
     }
-    return $image->store($folder . '/' . Str::random(10), 'public');
+
+    try {
+      $storedPath = $image->store($folder . '/' . Str::random(10), 'r2');
+
+      if ($storedPath === false) {
+        throw new RuntimeException('R2 upload returned false.');
+      }
+
+      return $storedPath;
+    } catch (Throwable $exception) {
+      Log::error('Asset upload failed', [
+        'disk' => 'r2',
+        'folder' => $folder,
+        'old_image_path' => $oldImagePath,
+        'original_name' => $image->getClientOriginalName(),
+        'message' => $exception->getMessage(),
+      ]);
+
+      throw $exception;
+    }
   }
 
   protected function formatDate(?string $date): ?string {
@@ -24,8 +48,8 @@ abstract class BaseService {
       'sort_direction' => in_array(strtolower($filters['sort_direction'] ?? ''), ['asc', 'desc'])
         ? strtolower($filters['sort_direction'])
         : 'desc',
-      'per_page' => (int)($filters['per_page'] ?? 10),
-      'page' => (int)($filters['page'] ?? 1),
+      'per_page' => (int) ($filters['per_page'] ?? 10),
+      'page' => (int) ($filters['page'] ?? 1),
     ];
   }
 
@@ -39,8 +63,8 @@ abstract class BaseService {
   }
 
   protected function paginateAndSort($query, array $filters, string $table) {
-    $perPage = (int)($filters['per_page'] ?? 10);
-    $page = (int)($filters['page'] ?? 1);
+    $perPage = (int) ($filters['per_page'] ?? 10);
+    $page = (int) ($filters['page'] ?? 1);
 
     // Apply sorting before pagination
     if (isset($filters['sortField'])) {
